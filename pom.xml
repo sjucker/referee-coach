@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
     <groupId>ch.stefanjucker</groupId>
@@ -13,7 +13,7 @@
     <version>1.0-SNAPSHOT</version>
     <properties>
         <java.version>25</java.version>
-        <nodeVersion>v24.22.1</nodeVersion>
+        <nodeVersion>v24.22.3</nodeVersion>
         <npmVersion>11.19.1</npmVersion>
 
         <mapstruct.version>1.6.3</mapstruct.version>
@@ -27,10 +27,10 @@
         <typescript-generator-maven-plugin.version>4.2.1</typescript-generator-maven-plugin.version>
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-        <sonar-maven-plugin.version>5.8.0.7211</sonar-maven-plugin.version>
-        <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
-        <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
-        <versions-maven-plugin.version>2.23.0</versions-maven-plugin.version>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
+        <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <versions-maven-plugin.version>2.25.3</versions-maven-plugin.version>
 
         <sonar.organization>sjucker</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>

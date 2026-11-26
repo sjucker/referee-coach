@@ -15,8 +15,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -60,8 +60,8 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.flyway.enabled", () -> "true");
     }
 
-    @Configuration
-    static class TestConfiguration {
+    @TestConfiguration
+    static class MailTestConfiguration {
         @Bean
         public JavaMailSender javaMailSender() {
             return mock(JavaMailSender.class);
