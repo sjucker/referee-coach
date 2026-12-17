@@ -5,8 +5,12 @@ import static org.springframework.data.domain.Sort.by;
 
 import ch.stefanjucker.refereecoach.domain.repository.VideoReportRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.DateUtil;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.xssf.usermodel.XSSFCell;
+import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +23,11 @@ import java.nio.file.Path;
 @Slf4j
 @Service
 public class ExportService {
+
+    static final int MAX_COMMENT_LENGTH = 800;
+
+    // unit is 1/256th of a character width
+    private static final int COMMENT_COLUMN_WIDTH = 60 * 256;
 
     private final VideoReportRepository videoReportRepository;
 
@@ -34,6 +43,14 @@ public class ExportService {
             var creationHelper = wb.getCreationHelper();
             var dateCellStyle = wb.createCellStyle();
             dateCellStyle.setDataFormat(creationHelper.createDataFormat().getFormat("dd.MM.yyyy"));
+            dateCellStyle.setVerticalAlignment(VerticalAlignment.TOP);
+
+            // wrapped comments lead to tall rows, so align all cells (default style) to the top
+            wb.getCellStyleAt(0).setVerticalAlignment(VerticalAlignment.TOP);
+
+            var commentCellStyle = wb.createCellStyle();
+            commentCellStyle.setWrapText(true);
+            commentCellStyle.setVerticalAlignment(VerticalAlignment.TOP);
 
             var rowIndex = 0;
             // headers
@@ -53,6 +70,10 @@ public class ExportService {
             headerRow.createCell(columnIndex++).setCellValue("Critera: Violations");
             headerRow.createCell(columnIndex++).setCellValue("Game Control and Management");
             headerRow.createCell(columnIndex++).setCellValue("Overall Score");
+            var pointsToKeepColumn = columnIndex++;
+            headerRow.createCell(pointsToKeepColumn).setCellValue("Points to Keep");
+            var pointsToImproveColumn = columnIndex++;
+            headerRow.createCell(pointsToImproveColumn).setCellValue("Points to Improve");
 
             for (var videoReport : videoReportRepository.findAll(by(desc("basketplanGame.date"),
                                                                     desc("basketplanGame.gameNumber"),
@@ -80,11 +101,16 @@ public class ExportService {
                     row.createCell(columnIndex++).setCellValue(videoReport.getGeneral().getScore());
                 }
 
+                // use the header columns instead of columnIndex, since reports of version 1 don't have any scores
+                createCommentCell(row, pointsToKeepColumn, videoReport.getPointsToKeepComment(), commentCellStyle);
+                createCommentCell(row, pointsToImproveColumn, videoReport.getPointsToImproveComment(), commentCellStyle);
             }
 
-            for (int i = 0; i < columnIndex; i++) {
+            for (int i = 0; i < pointsToKeepColumn; i++) {
                 sheet.autoSizeColumn(i);
             }
+            sheet.setColumnWidth(pointsToKeepColumn, COMMENT_COLUMN_WIDTH);
+            sheet.setColumnWidth(pointsToImproveColumn, COMMENT_COLUMN_WIDTH);
 
             Path temp = Files.createTempFile(null, ".xlsx");
             try (var fileOut = new FileOutputStream(temp.toFile())) {
@@ -92,6 +118,12 @@ public class ExportService {
                 return temp.toFile();
             }
         }
+    }
+
+    private static void createCommentCell(XSSFRow row, int column, String comment, CellStyle style) {
+        var cell = row.createCell(column);
+        cell.setCellValue(StringUtils.truncate(comment, MAX_COMMENT_LENGTH));
+        cell.setCellStyle(style);
     }
 
 }
